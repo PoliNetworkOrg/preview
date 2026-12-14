@@ -1,0 +1,1 @@
+import{c as a,y as m,aj as l,j as i,aM as p}from"./index-DkcI91Ib.js";function u(c){const r=a.c(6),{error:t}=c,s=m("common.errors");if(t instanceof l){let o;r[0]!==s?(o=s("notFound"),r[0]=s,r[1]=o):o=r[1];let n;return r[2]!==o?(n=i.jsx("p",{children:o}),r[2]=o,r[3]=n):n=r[3],n}let e;return r[4]!==t?(e=i.jsx(p,{error:t}),r[4]=t,r[5]=e):e=r[5],e}export{u as errorComponent};
