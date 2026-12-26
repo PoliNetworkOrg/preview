@@ -1,0 +1,65 @@
+# Docs
+
+- Overview
+  - [PoliNetwork's Technical Documentation](/docs/intro): Overview of PoliNetwork's technical documentation, projects, infrastructure, and team contacts.
+- Projects
+  - [Service architecture](/docs/projects): What each PoliNetwork service owns and how the services work together.
+  - [Contributing across repositories](/docs/projects/contributing): Choose the repository, development setup, and checks for your change.
+- Infrastructure
+  - [Infrastructure Overview](/docs/infrastructure/Introduction): High-level overview of PoliNetwork's Azure, K3s, Ansible, and Flux infrastructure.
+  - Getting Started
+    - [Setup](/docs/infrastructure/getting-started/setup): Set up Cloudflare WARP, SSH, and the Azure CLI to access PoliNetwork's infrastructure.
+    - Cloud Infrastructure
+      - [Cloud Infrastructure](/docs/infrastructure/getting-started/cloud-infrastructure): How Terraform and PoliNetwork-CD work together to provision Azure resources and deploy apps.
+      - [Terraform](/docs/infrastructure/getting-started/cloud-infrastructure/terraform): Detailed overview of our Azure-based infrastructure managed via the polinetworkorg/terraform repository.
+      - [K3s Node](/docs/infrastructure/getting-started/cloud-infrastructure/k3s-node): The k3s01 VM, how Ansible configures it, and how to run the playbooks.
+      - [Flux](/docs/infrastructure/getting-started/cloud-infrastructure/flux): How Flux deploys the polinetwork-cd repository to the K3s cluster.
+      - [SSO Gateway](/docs/infrastructure/getting-started/cloud-infrastructure/sso): Planned Traefik and oauth2-proxy SSO gateway design for apps without native OIDC login.
+    - Pipelines
+      - [CI](/docs/infrastructure/getting-started/pipelines/ci): How GitHub Actions workflows test, lint, and publish multi-arch container images to GHCR.
+      - [CD](/docs/infrastructure/getting-started/pipelines/cd): How Flux automatically deploys manifests and updated container images to the K3s cluster.
+    - K8s Basics
+      - [K8s Basics](/docs/infrastructure/getting-started/k8s-basics/intro): Quick checklist of tools and configuration needed for day-to-day Kubernetes operations.
+      - Day-to-day
+        - [Monitoring](/docs/infrastructure/getting-started/k8s-basics/day-to-day/monitoring): Alerts, dashboards, and kubectl commands for monitoring pods, Flux, and node health.
+        - [Open a Shell in a Pod](/docs/infrastructure/getting-started/k8s-basics/day-to-day/ssh): How to open an interactive shell inside a running pod with kubectl exec.
+  - Guides
+    - [Deploy a New App](/docs/infrastructure/Guides/deploy-a-new-app): Step-by-step guide to deploying a new application to the K3s cluster with Flux.
+    - [Add a New Secret](/docs/infrastructure/Guides/add-a-new-secret): Store secrets in Azure Key Vault and sync them into Kubernetes pods with External Secrets Operator.
+    - [Add Storage](/docs/infrastructure/Guides/add-storage): Attach persistent volumes to apps using the local-path provisioner and the fast and standard storage classes.
+    - [Protect an App with SSO](/docs/infrastructure/Guides/protect-an-app-with-sso): Planned procedure for putting an app without native OIDC behind the shared PoliNetwork Auth SSO gateway.
+    - [Backups](/docs/infrastructure/Guides/backups): How encrypted K3s and application backups run, how to add new apps, and how to restore data.
+- Archived Projects 🗃️
+  - [Archived Projects 🗃️](/docs/archive): Collection of documentation for archived projects and repositories.
+  - PoliFemo
+    - [PoliFemo](/docs/archive/app)
+    - [emoji](/docs/archive/app/emoji)
+    - [Features App (in ordine di priorita')](/docs/archive/app/features)
+    - Design
+      - [emoji](/docs/archive/app/design/emoji)
+      - [schermate](/docs/archive/app/design/schermate)
+      - Calendario
+        - [caratteristiche](/docs/archive/app/design/calendario/caratteristiche)
+        - [sincronizzazione](/docs/archive/app/design/calendario/sincronizzazione)
+      - Home
+        - [caratteristiche](/docs/archive/app/design/home/caratteristiche)
+      - Palette
+        - [darkmode](/docs/archive/app/design/palette/darkmode)
+        - [lightmode](/docs/archive/app/design/palette/lightmode)
+    - Developer
+      - [roles](/docs/archive/app/developer/developer-info)
+      - [diagrams](/docs/archive/app/developer/mermaid)
+      - Backend
+        - [Prima installazione su server](/docs/archive/app/developer/backend/runOnServer)
+        - [ToDo Backend](/docs/archive/app/developer/backend/todo_backend)
+        - DBPolifemo
+          - [TabellaGroups](/docs/archive/app/developer/backend/DBPolifemo/TabellaGroups)
+          - [TabelleArticle](/docs/archive/app/developer/backend/DBPolifemo/TabelleArticle)
+          - [TabelleCalendar](/docs/archive/app/developer/backend/DBPolifemo/TabelleCalendar)
+          - Old
+            - [inserisci.py](/docs/archive/app/developer/backend/DBPolifemo/old/inserisci.py)
+      - Data structures
+        - [articles](/docs/archive/app/developer/data-structures/articles)
+      - Frontend
+        - [Convenzioni](/docs/archive/app/developer/frontend/conventions)
+        - [Components](/docs/archive/app/developer/frontend/usefulComponents)
