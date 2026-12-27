@@ -152,6 +152,13 @@ you're done.
 
 ### 3. Restore the data [#3-restore-the-data]
 
+If you are restoring an app whose data spans PostgreSQL and a volume (such as
+Vaultwarden), scale that deployment down to \`0\` (\`kubectl scale --replicas=0\`)
+**before** restoring PostgreSQL so it does not run against a mismatched database
+and volume, restore both halves, verify them, and only then scale it back up. If
+a restore is interrupted, keep the app scaled down and either retry both halves
+or roll back using the fresh backup taken right before the restore.
+
 For PostgreSQL, the dump recreates every database (\`--clean --if-exists\`), so you can
 stream it into the running server:
 
@@ -178,7 +185,12 @@ the right tool for the data:`},{heading:`adding-a-new-app`,content:"a database: 
 fresh backup right before (\`sudo systemctl start k3s-application-backup.service\`)
 so you can go back.`},{heading:`1-get-the-archive`,content:"The last 7 days are on the node, in `/srv/standard/backups/k3s-applications/`,\nreadable only by root. Copy the one you need to your home:"},{heading:`1-get-the-archive`,content:"For older backups, list and download them from Blob Storage on the node, with the\nbackup identity (its client ID is `backup_identity_client_id` in `ansible/vars/main.yml`):"},{heading:`2-decrypt-it-on-your-machine`,content:`Copy the encrypted archive to your machine and decrypt it there with
 age and the identity from Key Vault:`},{heading:`2-decrypt-it-on-your-machine`,content:"`restore/` now contains `postgres-dumpall.sql`, `redis.rdb`, `bot-ts-redis.rdb`,\n`influxdb-backup.tar`, `grafana.db`, `grafana-files.tar`, `vaultwarden-files.tar`,\n`defguard-edge-files.tar`, and `defguard-gateway-files.tar`."},{heading:`2-decrypt-it-on-your-machine`,content:"Vaultwarden's vault lives in the PostgreSQL dump, while its volume holds the\ntoken signing key, attachments, and Sends, so restoring Vaultwarden requires\n**both** `postgres-dumpall.sql` and `vaultwarden-files.tar`. `wg-portal` keeps\nits state in PostgreSQL as well. Defguard is currently disabled (replaced by\n`wg-portal`): its Edge/Gateway volumes are still backed up, and you only need to\nrestore `defguard-edge-files.tar` and `defguard-gateway-files.tar` alongside the\nPostgreSQL dump if Defguard is re-enabled."},{heading:`2-decrypt-it-on-your-machine`,content:`These files hold personal data and credentials in clear text. Delete them as soon as
-you're done.`},{heading:`3-restore-the-data`,content:"For PostgreSQL, the dump recreates every database (`--clean --if-exists`), so you can\nstream it into the running server:"},{heading:`3-restore-the-data`,content:`For the other services, stop the app (\`kubectl scale --replicas=0\`), put the files back
+you're done.`},{heading:`3-restore-the-data`,content:`If you are restoring an app whose data spans PostgreSQL and a volume (such as
+Vaultwarden), scale that deployment down to \`0\` (\`kubectl scale --replicas=0\`)
+**before** restoring PostgreSQL so it does not run against a mismatched database
+and volume, restore both halves, verify them, and only then scale it back up. If
+a restore is interrupted, keep the app scaled down and either retry both halves
+or roll back using the fresh backup taken right before the restore.`},{heading:`3-restore-the-data`,content:"For PostgreSQL, the dump recreates every database (`--clean --if-exists`), so you can\nstream it into the running server:"},{heading:`3-restore-the-data`,content:`For the other services, stop the app (\`kubectl scale --replicas=0\`), put the files back
 in its volume under \`/srv/<fast|standard>/volumes/<namespace>/<pvc>/\`, and scale it up
 again. Follow the upstream docs for
 Redis and
@@ -281,6 +293,12 @@ PostgreSQL dump if Defguard is re-enabled.`]})}),`
 `,(0,n.jsx)(r,{type:`caution`,children:(0,n.jsx)(t.p,{children:`These files hold personal data and credentials in clear text. Delete them as soon as
 you're done.`})}),`
 `,(0,n.jsx)(t.h3,{id:`3-restore-the-data`,children:`3. Restore the data`}),`
+`,(0,n.jsxs)(t.p,{children:[`If you are restoring an app whose data spans PostgreSQL and a volume (such as
+Vaultwarden), scale that deployment down to `,(0,n.jsx)(t.code,{children:`0`}),` (`,(0,n.jsx)(t.code,{children:`kubectl scale --replicas=0`}),`)
+`,(0,n.jsx)(t.strong,{children:`before`}),` restoring PostgreSQL so it does not run against a mismatched database
+and volume, restore both halves, verify them, and only then scale it back up. If
+a restore is interrupted, keep the app scaled down and either retry both halves
+or roll back using the fresh backup taken right before the restore.`]}),`
 `,(0,n.jsxs)(t.p,{children:[`For PostgreSQL, the dump recreates every database (`,(0,n.jsx)(t.code,{children:`--clean --if-exists`}),`), so you can
 stream it into the running server:`]}),`
 `,(0,n.jsx)(n.Fragment,{children:(0,n.jsx)(t.pre,{className:`shiki shiki-themes github-light github-dark`,style:{"--shiki-light":`#24292e`,"--shiki-dark":`#e1e4e8`,"--shiki-light-bg":`#fff`,"--shiki-dark-bg":`#24292e`},tabIndex:`0`,icon:`<svg viewBox="0 0 24 24"><path d="m 4,4 a 1,1 0 0 0 -0.7070312,0.2929687 1,1 0 0 0 0,1.4140625 L 8.5859375,11 3.2929688,16.292969 a 1,1 0 0 0 0,1.414062 1,1 0 0 0 1.4140624,0 l 5.9999998,-6 a 1.0001,1.0001 0 0 0 0,-1.414062 L 4.7070312,4.2929687 A 1,1 0 0 0 4,4 Z m 8,14 a 1,1 0 0 0 -1,1 1,1 0 0 0 1,1 h 8 a 1,1 0 0 0 1,-1 1,1 0 0 0 -1,-1 z" fill="currentColor" /></svg>`,children:(0,n.jsxs)(t.code,{children:[(0,n.jsxs)(t.span,{className:`line`,children:[(0,n.jsx)(t.span,{style:{"--shiki-light":`#6F42C1`,"--shiki-dark":`#B392F0`},children:`ssh`}),(0,n.jsx)(t.span,{style:{"--shiki-light":`#032F62`,"--shiki-dark":`#9ECBFF`},children:` pnadmin@10.43.1.4`}),(0,n.jsx)(t.span,{style:{"--shiki-light":`#005CC5`,"--shiki-dark":`#79B8FF`},children:` \\`})]}),`
