@@ -16,9 +16,10 @@ For those, Traefik asks an **SSO gateway** whether each request may go through. 
 gateway signs people in with [PoliNetwork Auth](https://auth.polinetwork.org) and lets
 through only people who hold the permission that app requires.
 
-The gateway is [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/), deployed from
-\`infrastructure/sso\` in [polinetwork-cd](https://github.com/PoliNetworkOrg/polinetwork-cd).
-It replaces Cloudflare Access for HTTP apps. SSH to the node still goes through
+The gateway uses [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/),
+planned in \`infrastructure/sso\` in
+[polinetwork-cd](https://github.com/PoliNetworkOrg/polinetwork-cd).
+It will replace Cloudflare Access for HTTP apps. SSH to the node still goes through
 Cloudflare Access for Infrastructure (see [Setup](/docs/infrastructure/getting-started/setup)).
 
 <Callout type="info" title="Apps with their own OIDC login">
@@ -38,8 +39,8 @@ sequenceDiagram
   participant P as oauth2-proxy (sso)
   participant A as auth.polinetwork.org
   participant K as App
-  B->>T: GET https://uptime.polinetwork.org/
-  T->>P: forwardAuth: /?allowed_groups=uptime:access
+  B->>T: GET https://myapp.polinetwork.org/
+  T->>P: forwardAuth: /?allowed_groups=myapp:access
   alt no session
     P-->>T: 302 to auth.polinetwork.org
     T-->>B: 302
@@ -78,7 +79,7 @@ it requests with the \`polinetwork:identity\` scope.
 
 - It checks **permissions**, never roles. The \`groups\` claim holds role keys and must not
   be used for access.
-- By convention, each app has its own \`<app>:access\` permission (e.g. \`uptime:access\`),
+- By convention, each app has its own \`<app>:access\` permission (e.g. \`myapp:access\`),
   granted to the roles that should use it. Granting a role a permission is done on Auth,
   not in Git.
 
@@ -137,16 +138,17 @@ To put an app behind the gateway, follow [Protect an App with SSO](/docs/infrast
 `,a={contents:[{heading:void 0,content:"The shared SSO gateway (`infrastructure/sso`) and Traefik `X-Forwarded-*` trust\ndescribed on this page are tracked in\n`polinetwork-cd#34`\nand are not deployed on `main` yet. Until that PR is merged, apps that need a\nlogin gate run a per-app `oauth2-proxy` instance (see `apps/gatus/` in\n`polinetwork-cd`)."},{heading:`overview`,content:`Some apps have no login of their own, or one we'd rather not maintain.
 For those, Traefik asks an **SSO gateway** whether each request may go through. The
 gateway signs people in with PoliNetwork Auth and lets
-through only people who hold the permission that app requires.`},{heading:`overview`,content:`The gateway is oauth2-proxy, deployed from
-\`infrastructure/sso\` in polinetwork-cd.
-It replaces Cloudflare Access for HTTP apps. SSH to the node still goes through
+through only people who hold the permission that app requires.`},{heading:`overview`,content:`The gateway uses oauth2-proxy,
+planned in \`infrastructure/sso\` in
+polinetwork-cd.
+It will replace Cloudflare Access for HTTP apps. SSH to the node still goes through
 Cloudflare Access for Infrastructure (see Setup).`},{heading:`overview`,content:`Apps that can sign people in with OIDC themselves (Grafana, the Flux Web UI, Vaultwarden,
 our own apps) keep doing so with their own client on PoliNetwork Auth. The gateway is for
 everything else.`},{heading:`how-a-request-goes-through`,content:"The app's `Ingress` references a Traefik `forwardAuth` **Middleware**. Before routing\nthe request, Traefik sends its headers to oauth2-proxy at\n`http://oauth2-proxy.sso.svc.cluster.local:4180/?allowed_groups=<permission>`."},{heading:`how-a-request-goes-through`,content:`Without a session, oauth2-proxy redirects to PoliNetwork Auth (authorization code
 flow with PKCE). After sign-in, Auth sends the browser back to
 \`https://sso.polinetwork.org/oauth2/callback\`, which sets the session cookie and
 returns the visitor to the page they asked for.`},{heading:`how-a-request-goes-through`,content:"With a session, oauth2-proxy checks the permission. It answers `202` and Traefik\nforwards the request to the app, or `403` and the visitor sees an error page."},{heading:`how-a-request-goes-through`,content:`All protected apps share **one** client on Auth (*SSO Gateway*) and **one** redirect URI.
-Adding an app doesn't touch Auth's application list: it only needs a permission.`},{heading:`permissions`,content:"The Middleware names the permission in `allowed_groups`. oauth2-proxy reads it from the\n`polinetwork_permission_list` claim, the array version of `polinetwork_permissions`, which\nit requests with the `polinetwork:identity` scope."},{heading:`permissions`,content:"It checks **permissions**, never roles. The `groups` claim holds role keys and must not\nbe used for access."},{heading:`permissions`,content:"By convention, each app has its own `<app>:access` permission (e.g. `uptime:access`),\ngranted to the roles that should use it. Granting a role a permission is done on Auth,\nnot in Git."},{heading:`sessions`,content:"**The cookie.** The session lives in an encrypted, `HttpOnly`, `Secure` cookie named\n`__Secure-pn_sso`, set on `.polinetwork.org`. One sign-in covers every protected host.\nLarge sessions are split into `__Secure-pn_sso_0`, `_1`, and so on. Nothing is stored\nserver-side, so the two oauth2-proxy replicas are interchangeable."},{heading:`sessions`,content:`**Refresh.** Auth's ID and access tokens last 5 minutes. After 4 minutes, the next
+Adding an app doesn't touch Auth's application list: it only needs a permission.`},{heading:`permissions`,content:"The Middleware names the permission in `allowed_groups`. oauth2-proxy reads it from the\n`polinetwork_permission_list` claim, the array version of `polinetwork_permissions`, which\nit requests with the `polinetwork:identity` scope."},{heading:`permissions`,content:"It checks **permissions**, never roles. The `groups` claim holds role keys and must not\nbe used for access."},{heading:`permissions`,content:"By convention, each app has its own `<app>:access` permission (e.g. `myapp:access`),\ngranted to the roles that should use it. Granting a role a permission is done on Auth,\nnot in Git."},{heading:`sessions`,content:"**The cookie.** The session lives in an encrypted, `HttpOnly`, `Secure` cookie named\n`__Secure-pn_sso`, set on `.polinetwork.org`. One sign-in covers every protected host.\nLarge sessions are split into `__Secure-pn_sso_0`, `_1`, and so on. Nothing is stored\nserver-side, so the two oauth2-proxy replicas are interchangeable."},{heading:`sessions`,content:`**Refresh.** Auth's ID and access tokens last 5 minutes. After 4 minutes, the next
 request makes oauth2-proxy use the refresh token (\`offline_access\`) to get new ones, and
 re-read the permissions. Losing a permission or a role takes effect within about 5
 minutes, without signing out.`},{heading:`sessions`,content:`**Rotation.** Auth rotates the refresh token on every use, so the refreshed cookie
@@ -178,9 +180,10 @@ login gate run a per-app `,(0,n.jsx)(t.code,{children:`oauth2-proxy`}),` instanc
 For those, Traefik asks an `,(0,n.jsx)(t.strong,{children:`SSO gateway`}),` whether each request may go through. The
 gateway signs people in with `,(0,n.jsx)(t.a,{href:`https://auth.polinetwork.org`,children:`PoliNetwork Auth`}),` and lets
 through only people who hold the permission that app requires.`]}),`
-`,(0,n.jsxs)(t.p,{children:[`The gateway is `,(0,n.jsx)(t.a,{href:`https://oauth2-proxy.github.io/oauth2-proxy/`,children:`oauth2-proxy`}),`, deployed from
-`,(0,n.jsx)(t.code,{children:`infrastructure/sso`}),` in `,(0,n.jsx)(t.a,{href:`https://github.com/PoliNetworkOrg/polinetwork-cd`,children:`polinetwork-cd`}),`.
-It replaces Cloudflare Access for HTTP apps. SSH to the node still goes through
+`,(0,n.jsxs)(t.p,{children:[`The gateway uses `,(0,n.jsx)(t.a,{href:`https://oauth2-proxy.github.io/oauth2-proxy/`,children:`oauth2-proxy`}),`,
+planned in `,(0,n.jsx)(t.code,{children:`infrastructure/sso`}),` in
+`,(0,n.jsx)(t.a,{href:`https://github.com/PoliNetworkOrg/polinetwork-cd`,children:`polinetwork-cd`}),`.
+It will replace Cloudflare Access for HTTP apps. SSH to the node still goes through
 Cloudflare Access for Infrastructure (see `,(0,n.jsx)(t.a,{href:`/docs/infrastructure/getting-started/setup`,children:`Setup`}),`).`]}),`
 `,(0,n.jsx)(r,{type:`info`,title:`Apps with their own OIDC login`,children:(0,n.jsx)(t.p,{children:`Apps that can sign people in with OIDC themselves (Grafana, the Flux Web UI, Vaultwarden,
 our own apps) keep doing so with their own client on PoliNetwork Auth. The gateway is for
@@ -192,8 +195,8 @@ everything else.`})}),`
   participant P as oauth2-proxy (sso)
   participant A as auth.polinetwork.org
   participant K as App
-  B->>T: GET https://uptime.polinetwork.org/
-  T->>P: forwardAuth: /?allowed_groups=uptime:access
+  B->>T: GET https://myapp.polinetwork.org/
+  T->>P: forwardAuth: /?allowed_groups=myapp:access
   alt no session
     P-->>T: 302 to auth.polinetwork.org
     T-->>B: 302
@@ -229,7 +232,7 @@ it requests with the `,(0,n.jsx)(t.code,{children:`polinetwork:identity`}),` sco
 `,(0,n.jsxs)(t.ul,{children:[`
 `,(0,n.jsxs)(t.li,{children:[`It checks `,(0,n.jsx)(t.strong,{children:`permissions`}),`, never roles. The `,(0,n.jsx)(t.code,{children:`groups`}),` claim holds role keys and must not
 be used for access.`]}),`
-`,(0,n.jsxs)(t.li,{children:[`By convention, each app has its own `,(0,n.jsx)(t.code,{children:`<app>:access`}),` permission (e.g. `,(0,n.jsx)(t.code,{children:`uptime:access`}),`),
+`,(0,n.jsxs)(t.li,{children:[`By convention, each app has its own `,(0,n.jsx)(t.code,{children:`<app>:access`}),` permission (e.g. `,(0,n.jsx)(t.code,{children:`myapp:access`}),`),
 granted to the roles that should use it. Granting a role a permission is done on Auth,
 not in Git.`]}),`
 `]}),`

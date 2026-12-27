@@ -1,4 +1,4 @@
-# K8s Basics (/docs/infrastructure/getting-started/k8s-basics/intro)
+# Quick Start (/docs/infrastructure/getting-started/k8s-basics/intro)
 
 Keep in mind that the aim of this guide is not to provide a complete overview of all the commands in the k8s ecosystem, but merely to give an easy-to-read handbook on the basics.
 

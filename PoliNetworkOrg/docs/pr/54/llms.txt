@@ -19,7 +19,7 @@
       - [CI](/docs/infrastructure/getting-started/pipelines/ci): How GitHub Actions workflows test, lint, and publish multi-arch container images to GHCR.
       - [CD](/docs/infrastructure/getting-started/pipelines/cd): How Flux automatically deploys manifests and updated container images to the K3s cluster.
     - K8s Basics
-      - [K8s Basics](/docs/infrastructure/getting-started/k8s-basics/intro): Quick checklist of tools and configuration needed for day-to-day Kubernetes operations.
+      - [Quick Start](/docs/infrastructure/getting-started/k8s-basics/intro): Quick checklist of tools and configuration needed for day-to-day Kubernetes operations.
       - Day-to-day
         - [Monitoring](/docs/infrastructure/getting-started/k8s-basics/day-to-day/monitoring): Alerts, dashboards, and kubectl commands for monitoring pods, Flux, and node health.
         - [Open a Shell in a Pod](/docs/infrastructure/getting-started/k8s-basics/day-to-day/ssh): How to open an interactive shell inside a running pod with kubectl exec.

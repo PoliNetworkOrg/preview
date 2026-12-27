@@ -1342,7 +1342,7 @@ There are two storage classes, one per data disk:
 | Storage class | Disk | Path on the node | Use it for |
 |---------------|------|------------------|------------|
 | `fast` | Premium SSD v2, 64 GB | `/srv/fast/volumes/<namespace>/<pvc>/` | Latency-sensitive databases and status checks (today: PostgreSQL, `redis`, `bot-ts` Redis, Gatus) |
-| `standard` (default) | Standard SSD, 128 GB | `/srv/standard/volumes/<namespace>/<pvc>/` | Everything else (today: InfluxDB, Prometheus, Grafana, Vaultwarden, Live Audience, `admin` Redis, Defguard) |
+| `standard` (default) | Standard SSD, 128 GB | `/srv/standard/volumes/<namespace>/<pvc>/` | Everything else (today: InfluxDB, Prometheus, Grafana, Vaultwarden, Live Audience, `admin` Redis; Defguard volumes are also kept while disabled) |
 
 <Callout type="important">
 
@@ -1472,7 +1472,7 @@ Two systemd timers on the node, installed by Ansible (`ansible/roles/backup`), b
 
 | Backup | When (UTC) | Contents |
 |--------|------------|----------|
-| **Applications** (`k3s-application-backup`) | Every 6 hours (00:45, 06:45, 12:45, 18:45) | PostgreSQL (`pg_dumpall`, all databases and roles, including Vaultwarden's vault and Defguard core state), Redis (`redis` and `bot-ts` RDB snapshots), InfluxDB (`influx backup`), Grafana (SQLite database and files), Vaultwarden (signing key, attachments, Sends), Defguard (Edge and Gateway certificates) |
+| **Applications** (`k3s-application-backup`) | Every 6 hours (00:45, 06:45, 12:45, 18:45) | PostgreSQL (`pg_dumpall`, all databases and roles, including Vaultwarden's vault and `wg-portal` state), Redis (`redis` and `bot-ts` RDB snapshots), InfluxDB (`influx backup`), Grafana (SQLite database and files), Vaultwarden (signing key, attachments, Sends), and Defguard Edge/Gateway volumes (archived while disabled) |
 | **Control plane** (`k3s-control-plane-backup`) | Daily at 02:15 | The K3s datastore (`state.db`), the K3s server token and `config.yaml` |
 
 Each run:
@@ -1601,12 +1601,13 @@ rm age-identity.txt
 
 <Callout type="important" title="Paired database and file restores">
 
-Vaultwarden's vault and Defguard's core state live in the PostgreSQL dump, while
-their volumes hold the Vaultwarden signing key/attachments/Sends and Defguard's
-Edge/Gateway certificates. Restoring Vaultwarden requires **both**
-`postgres-dumpall.sql` and `vaultwarden-files.tar`; restoring Defguard requires
-the PostgreSQL dump together with `defguard-edge-files.tar` and
-`defguard-gateway-files.tar` (otherwise re-adopt Edge and Gateway from Core).
+Vaultwarden's vault lives in the PostgreSQL dump, while its volume holds the
+token signing key, attachments, and Sends, so restoring Vaultwarden requires
+**both** `postgres-dumpall.sql` and `vaultwarden-files.tar`. `wg-portal` keeps
+its state in PostgreSQL as well. Defguard is currently disabled (replaced by
+`wg-portal`): its Edge/Gateway volumes are still backed up, and you only need to
+restore `defguard-edge-files.tar` and `defguard-gateway-files.tar` alongside the
+PostgreSQL dump if Defguard is re-enabled.
 
 </Callout>
 
@@ -2060,7 +2061,7 @@ the namespace is `<k8s-namespace>` and the permission is `<app>:access`.
 ### Create the permission [#create-the-permission]
 
 On [auth.polinetwork.org](https://auth.polinetwork.org), under *Access → Permissions*,
-create a permission named `<app>:access` (e.g. `uptime:access`). Then grant it to the roles
+create a permission named `<app>:access` (e.g. `myapp:access`). Then grant it to the roles
 that should use the app, under *Access → Roles*.
 
 You need `idp:permissions:write` and `idp:roles:write` for this; ask an IdP Admin
@@ -2612,7 +2613,7 @@ The provisioning playbook (`ansible/playbooks/provision.yml`) applies these role
 | `security` | SSH hardening (keys and Cloudflare Access certificates only), Debian security updates via `unattended-upgrades` (no automatic reboot), `nftables` host firewall |
 | `storage` | Formats and mounts the data disks, creates `/srv/*/volumes` |
 | `k3s` | Installs the pinned K3s binary (checked by SHA-256) and its configuration, waits for the node to be `Ready` |
-| `logs` | Bounds `systemd-journald` log retention and removes `rsyslog` |
+| `logs` | Bounds `systemd-journald` log retention, removes `rsyslog`, and prunes old Pod logs |
 | `backup` | Installs the encrypted backup scripts and their systemd timers (see [Backups](/docs/infrastructure/Guides/backups)) |
 | `flux` | Installs the pinned Flux Operator and the `FluxInstance` that syncs `clusters/k3s` from the `main` branch |
 
@@ -2688,13 +2689,13 @@ Run Command parameters.
 
 ### CI [#ci]
 
-The **Ansible** workflow in polinetwork-cd runs on every pull request that
-touches `ansible/`, `clusters/k3s/`, `infrastructure/`, `apps/` or `tests/`. It
-runs `shellcheck` on the operator and backup scripts, checks playbook syntax,
-runs `kustomize build` on `clusters/k3s`, the platform Kustomizations
-(`security`, `storage`, `traefik`, `defguard`, `wg-portal`), and every folder
-under `apps/`, and runs the manifest tests in `tests/`. It does **not** touch
-the VM.
+The **Ansible** workflow in polinetwork-cd runs on every pull request and push
+to `main` that touches `ansible/`, `clusters/k3s/`, `infrastructure/`, `apps/`
+or `tests/`. It runs `shellcheck` on the operator scripts and the rendered
+control-plane backup script, checks playbook syntax, runs `kustomize build` on
+`clusters/k3s`, the platform Kustomizations (`security`, `storage`, `traefik`,
+`defguard`, `wg-portal`), and every folder under `apps/`, and runs the manifest
+tests in `tests/`. It does **not** touch the VM.
 
 ### Upgrading K3s [#upgrading-k3s]
 
@@ -2738,9 +2739,10 @@ For those, Traefik asks an **SSO gateway** whether each request may go through. 
 gateway signs people in with [PoliNetwork Auth](https://auth.polinetwork.org) and lets
 through only people who hold the permission that app requires.
 
-The gateway is [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/), deployed from
-`infrastructure/sso` in [polinetwork-cd](https://github.com/PoliNetworkOrg/polinetwork-cd).
-It replaces Cloudflare Access for HTTP apps. SSH to the node still goes through
+The gateway uses [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/),
+planned in `infrastructure/sso` in
+[polinetwork-cd](https://github.com/PoliNetworkOrg/polinetwork-cd).
+It will replace Cloudflare Access for HTTP apps. SSH to the node still goes through
 Cloudflare Access for Infrastructure (see [Setup](/docs/infrastructure/getting-started/setup)).
 
 <Callout type="info" title="Apps with their own OIDC login">
@@ -2760,8 +2762,8 @@ sequenceDiagram
   participant P as oauth2-proxy (sso)
   participant A as auth.polinetwork.org
   participant K as App
-  B->>T: GET https://uptime.polinetwork.org/
-  T->>P: forwardAuth: /?allowed_groups=uptime:access
+  B->>T: GET https://myapp.polinetwork.org/
+  T->>P: forwardAuth: /?allowed_groups=myapp:access
   alt no session
     P-->>T: 302 to auth.polinetwork.org
     T-->>B: 302
@@ -2800,7 +2802,7 @@ it requests with the `polinetwork:identity` scope.
 
 - It checks **permissions**, never roles. The `groups` claim holds role keys and must not
   be used for access.
-- By convention, each app has its own `<app>:access` permission (e.g. `uptime:access`),
+- By convention, each app has its own `<app>:access` permission (e.g. `myapp:access`),
   granted to the roles that should use it. Granting a role a permission is done on Auth,
   not in Git.
 
@@ -3249,7 +3251,7 @@ Anything you change inside a pod is lost when the pod restarts, and Flux reverts
 </Callout>
 
 
-# K8s Basics (/docs/infrastructure/getting-started/k8s-basics/intro)
+# Quick Start (/docs/infrastructure/getting-started/k8s-basics/intro)
 
 Keep in mind that the aim of this guide is not to provide a complete overview of all the commands in the k8s ecosystem, but merely to give an easy-to-read handbook on the basics.
 

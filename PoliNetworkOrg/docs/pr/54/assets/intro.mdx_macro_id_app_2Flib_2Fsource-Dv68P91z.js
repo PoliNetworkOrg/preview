@@ -1,4 +1,4 @@
-import{i as e}from"./rolldown-runtime-Dd_uD5pT.js";import{t}from"./jsx-runtime-DREnUpxT.js";var n=e(t()),r={title:`K8s Basics`,description:`Quick checklist of tools and configuration needed for day-to-day Kubernetes operations.`},i=`Keep in mind that the aim of this guide is not to provide a complete overview of all the commands in the k8s ecosystem, but merely to give an easy-to-read handbook on the basics.
+import{i as e}from"./rolldown-runtime-Dd_uD5pT.js";import{t}from"./jsx-runtime-DREnUpxT.js";var n=e(t()),r={title:`Quick Start`,description:`Quick checklist of tools and configuration needed for day-to-day Kubernetes operations.`},i=`Keep in mind that the aim of this guide is not to provide a complete overview of all the commands in the k8s ecosystem, but merely to give an easy-to-read handbook on the basics.
 
 ## Tools needed [#tools-needed]
 If you want to monitor or make changes to the pods:
