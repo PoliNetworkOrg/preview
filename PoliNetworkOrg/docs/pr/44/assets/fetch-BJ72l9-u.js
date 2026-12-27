@@ -1,1 +1,0 @@
-export{t as fetchClient}from"./fetch-6VkNVCQY.js";
