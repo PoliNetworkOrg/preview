@@ -1183,8 +1183,8 @@ has to re-read them.)
 ## Key Vault management [#key-vault-management]
 
 You need the Azure CLI, logged in with an account that has the
-**Key Vault Secrets Officer** role on the vault. If you don't have it, contact the IT
-team at [it@polinetwork.org](mailto:it@polinetwork.org) to request access or have the
+**Key Vault Secrets Officer** role on the vault. If you don't have it, contact the [IT team](/docs/intro#contacts)
+to request access or have the
 secret added for you.
 
 ### Add or update a secret [#add-or-update-a-secret]
@@ -1503,10 +1503,10 @@ The storage account only accepts traffic from the K3s subnet, so download backup
 
 ## Monitoring [#monitoring]
 
-The `BackupStale` alert fires on Telegram (ask [it@polinetwork.org](mailto:it@polinetwork.org)
-to be added to the alert chat) when there has been no successful
+The `BackupStale` alert fires on Telegram when there has been no successful
 application backup for 7 hours or no control-plane backup for 26 hours.
-`BackupMetricsMissing` fires if the metrics disappear altogether.
+`BackupMetricsMissing` fires if the metrics disappear altogether. To be added to the
+alert chat, ask the [IT team](/docs/intro#contacts).
 
 From the node:
 
@@ -1540,8 +1540,7 @@ Then run the playbook (see [K3s Node](/docs/infrastructure/getting-started/cloud
 
 <Callout type="danger">
 
-Restoring overwrites live data. Agree on it with the Direttivo
-([direttivo@polinetwork.org](mailto:direttivo@polinetwork.org)) first, and take a
+Restoring overwrites live data. Agree on it with the [Direttivo](/docs/intro#contacts) first, and take a
 fresh backup right before (`sudo systemctl start k3s-application-backup.service`)
 so you can go back.
 
@@ -1618,29 +1617,123 @@ you're done.
 
 </Callout>
 
-### 3. Restore the data [#3-restore-the-data]
+### 3. Stop the apps [#3-stop-the-apps]
 
-If you are restoring an app whose data spans PostgreSQL and a volume (such as
-Vaultwarden), scale that deployment down to `0` (`kubectl scale --replicas=0`)
-**before** restoring PostgreSQL so it does not run against a mismatched database
-and volume, restore both halves, verify them, and only then scale it back up. If
-a restore is interrupted, keep the app scaled down and either retry both halves
-or roll back using the fresh backup taken right before the restore.
+Stop every app that uses the data you are about to replace:
 
-For PostgreSQL, the dump recreates every database (`--clean --if-exists`), so you can
-stream it into the running server:
+| Restoring | Kustomizations to suspend | Namespaces to scale down |
+|-----------|---------------------------|--------------------------|
+| Vaultwarden only | `vaultwarden` | `vaultwarden` |
+| All of PostgreSQL | `auth`, `backend`, `regulations-collab`, `polinetcc`, `vaultwarden`, `infrastructure-wg-portal` | `auth`, `backend`, `polinetcc`, `vaultwarden`, `wg-portal` |
+
+Suspend the Flux Kustomizations **before** scaling down: Flux reapplies the manifests at
+least every 30 minutes, and would start the app again in the middle of the restore. Use
+`kubectl` on the node rather than the Flux Web UI, whose login needs Auth and so PostgreSQL.
+Without that `--field-manager`, Flux can undo the change.
+
+```sh
+# On the node. For more than one app, separate the names with spaces.
+for app in <kustomizations>; do
+  kubectl patch kustomization "$app" -n flux-system --type merge \
+    --field-manager=flux-client-side-apply -p '{"spec":{"suspend":true}}'
+done
+
+for ns in <namespaces>; do
+  kubectl scale deployment --all -n "$ns" --replicas=0
+done
+```
+
+Before restoring PostgreSQL, check that nothing is still connected to the databases you
+are replacing. PostgreSQL refuses to drop a database that is in use. This must list none
+of them:
+
+```sh
+kubectl exec -n postgres deploy/postgres -- sh -c 'psql --username="$POSTGRES_USER" --dbname=postgres \
+  -c "SELECT datname, usename, client_addr FROM pg_stat_activity WHERE datname IS NOT NULL AND pid <> pg_backend_pid()"'
+```
+
+### 4. Restore the data [#4-restore-the-data]
+
+If a restore is interrupted, keep the apps stopped and either start it again or go back
+to the backup you took right before. For Vaultwarden, always do both halves, the
+database and the volume.
+
+#### One PostgreSQL database [#one-postgresql-database]
+
+`postgres-dumpall.sql` holds every database, so restoring all of it to recover one app
+also rolls back the others. Extract the database you need with a temporary PostgreSQL on
+your machine, of the same version as `apps/postgres/deployment.yaml`:
+
+```sh
+docker run -d --name pg-restore -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17.4
+until docker exec pg-restore pg_isready -q -h 127.0.0.1; do sleep 1; done
+
+docker exec -i pg-restore psql -q -U postgres -d postgres < restore/postgres-dumpall.sql
+docker exec pg-restore pg_dump -U postgres --format=custom <database> > restore/<database>.dump
+
+# Also deletes the volume with the copied data
+docker rm -f -v pg-restore
+```
+
+Then replace only that database. This stops at the first error, without touching the live
+data if the database is still in use:
+
+```sh
+ssh pnadmin@10.43.1.4 \
+  "k3s kubectl exec -i -n postgres deploy/postgres -- sh -c 'pg_restore --username=\"\$POSTGRES_USER\" --dbname=postgres --clean --if-exists --create --exit-on-error'" \
+  < restore/<database>.dump
+```
+
+#### All of PostgreSQL [#all-of-postgresql]
+
+The dump drops and recreates every database (`--clean --if-exists`):
 
 ```sh
 ssh pnadmin@10.43.1.4 \
   "k3s kubectl exec -i -n postgres deploy/postgres -- sh -c 'psql --username=\"\$POSTGRES_USER\" --dbname=postgres'" \
-  < restore/postgres-dumpall.sql
+  < restore/postgres-dumpall.sql 2> restore/errors.log
+
+grep ERROR restore/errors.log
 ```
 
-For the other services, stop the app (`kubectl scale --replicas=0`), put the files back
-in its volume under `/srv/<fast|standard>/volumes/<namespace>/<pvc>/`, and scale it up
-again. Follow the upstream docs for
+<Callout type="caution">
+
+`psql` carries on after an error and still exits with `0`, so read the errors. Only two
+are expected, about the admin user running the restore: `current user cannot be dropped`
+and `role "..." already exists`. Anything else, such as `database "..." is being accessed
+by other users`, means that a database was not restored, or was mixed with the live data:
+stop what is still connected and run it again.
+
+</Callout>
+
+#### Volumes and other services [#volumes-and-other-services]
+
+With the app stopped, put the files back in its volume under
+`/srv/<fast|standard>/volumes/<namespace>/<pvc>/`, keeping their owner. Follow the
+upstream docs for
 [Redis](https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/) and
-[InfluxDB](https://docs.influxdata.com/influxdb/v2/admin/backup-restore/restore/).
+[InfluxDB](https://docs.influxdata.com/influxdb/v2/admin/backup-restore/restore/), whose
+restore needs the server running.
+
+### 5. Start the apps again [#5-start-the-apps-again]
+
+Scale the apps back up, check that they work with the restored data, then resume Flux:
+
+```sh
+for ns in <namespaces>; do
+  kubectl scale deployment --all -n "$ns" --replicas=1
+done
+
+for app in <kustomizations>; do
+  kubectl patch kustomization "$app" -n flux-system --type merge \
+    --field-manager=flux-client-side-apply -p '{"spec":{"suspend":false}}'
+done
+```
+
+If you restored all of PostgreSQL, start `auth` first: the other apps sign people in
+through it.
+
+### Control plane [#control-plane]
 
 The control-plane backup is only needed to rebuild the node from scratch: it restores
 the K3s datastore, including the service-account signing key that Azure workload
@@ -1677,7 +1770,7 @@ For more info, check out [Flux](/docs/infrastructure/getting-started/cloud-infra
 2. [Create the app folder](#create-the-app-folder)
 3. [Register the app with Flux](#register-the-app-with-flux)
 4. Optionally, [publish it on a domain](#publish-it-on-a-domain), [add secrets](/docs/infrastructure/Guides/add-a-new-secret), [add storage](/docs/infrastructure/Guides/add-storage) and [enable automatic image updates](#automatic-image-updates)
-5. Open a PR into polinetwork-cd, wait for CI, merge (contact [it@polinetwork.org](mailto:it@polinetwork.org) if you need access or a review)
+5. Open a PR into polinetwork-cd, wait for CI, merge (contact the [IT team](/docs/intro#contacts) if you need access or a review)
 6. Monitor the deploy on the [Flux Web UI](https://flux.polinetwork.org)
 
 <Callout type="important" title="ARM64 images">
@@ -1874,8 +1967,7 @@ spec:
 
 2. A public hostname on the **`k3s01`** tunnel in the Cloudflare Zero Trust dashboard
    (*Networks → Tunnels*), pointing to Traefik like the existing hostnames. The tunnel
-   is managed from the dashboard, not from Git, so ask someone in the Direttivo
-   ([direttivo@polinetwork.org](mailto:direttivo@polinetwork.org)) to add it.
+   is managed from the dashboard, not from Git, so ask someone in the [Direttivo](/docs/intro#contacts) to add it.
 
 Cloudflare terminates HTTPS, so the `Ingress` only needs the plain `web` entrypoint:
 no certificates in the cluster.
@@ -2071,8 +2163,7 @@ On [auth.polinetwork.org](https://auth.polinetwork.org), under *Access → Permi
 create a permission named `<app>:access` (e.g. `myapp:access`). Then grant it to the roles
 that should use the app, under *Access → Roles*.
 
-You need `idp:permissions:write` and `idp:roles:write` for this; ask an IdP Admin
-at [it@polinetwork.org](mailto:it@polinetwork.org) otherwise. No new application
+You need `idp:permissions:write` and `idp:roles:write` for this; ask an IdP Admin (through the [IT team](/docs/intro#contacts)) otherwise. No new application
 is needed: every app behind the gateway shares the *SSO Gateway* client.
 
 ### Add the Middleware [#add-the-middleware]
@@ -2390,7 +2481,7 @@ image in the manifest, and you bump them with a PR.
 HelmRelease and ResourceSet, with its status, last applied revision and errors.
 You log in through [auth.polinetwork.org](https://auth.polinetwork.org); access
 is restricted to users with the `flux:access` permission (contact
-[it@polinetwork.org](mailto:it@polinetwork.org) to request access). From the UI
+the [IT team](/docs/intro#contacts) to request access). From the UI
 you can **reconcile** (sync now), **suspend** and **resume** any resource.
 
 ### From the node [#from-the-node]
@@ -2659,7 +2750,7 @@ After that, Flux takes over everything inside the cluster (see [Flux](/docs/infr
 You rarely need this: day-to-day changes go through Flux. Run Ansible when you
 change something under `ansible/` (e.g. a K3s upgrade or a new backup target).
 Only the IT Lead group has access to the node (contact
-[it@polinetwork.org](mailto:it@polinetwork.org) if you need a playbook run).
+the [IT team](/docs/intro#contacts) if you need a playbook run).
 
 </Callout>
 
@@ -2914,8 +3005,8 @@ Our organization leverages Terraform to manage our Azure cloud infrastructure fo
 <Callout type="warning">
 
 To run terraform commands you need to have the right permissions and credentials.
-If you are not sure about your permissions, please contact the IT team at
-[it@polinetwork.org](mailto:it@polinetwork.org) (but if you have to ask you
+If you are not sure about your permissions, please contact the [IT team](/docs/intro#contacts)
+(but if you have to ask you
 probably shouldn't run `apply` yourself anyway).
 
 If you haven't yet set up the Azure CLI please refer to the [setup guide](/docs/infrastructure/getting-started/setup#azure-cli).
@@ -3010,7 +3101,7 @@ cloud infrastructure with Terraform.
 Our modular design, state management strategy,
 and access controls are tailored to our current operational needs and funding
 situation—but they are not set in stone. Please feel free to reach out to the
-IT team at [it@polinetwork.org](mailto:it@polinetwork.org) if you have any questions or suggestions.
+[IT team](/docs/intro#contacts) if you have any questions or suggestions.
 
 </Callout>
 
@@ -3054,9 +3145,7 @@ Terraform operations do not conflict with each other.
 
 Given the critical nature of our infrastructure, modifications (e.g., running
 `terraform apply`) are restricted to personnel with sufficient clearance. As an
-association, any infrastructure changes require approval from either the IT Lead
-([it@polinetwork.org](mailto:it@polinetwork.org)) or the Direttivo
-([direttivo@polinetwork.org](mailto:direttivo@polinetwork.org)). All authorization is managed through
+association, any infrastructure changes require approval from either the [IT Lead](/docs/intro#contacts) or the [Direttivo](/docs/intro#contacts). All authorization is managed through
 **Microsoft's Entra ID system**, ensuring that only properly authenticated and
 authorized users can perform these operations.
 
@@ -3075,7 +3164,7 @@ we use Azure as our cloud provider.
 You can find more about our benefits [here](https://www.microsoft.com/en-us/nonprofits/azure).
 
 If you have access to the adminorg account (contact
-[it@polinetwork.org](mailto:it@polinetwork.org) if you need status information),
+the [IT team](/docs/intro#contacts) if you need status information),
 you can check the current status of our Azure grant
 [here](https://www.microsoftazuresponsorships.com/).
 
@@ -3118,7 +3207,7 @@ consistency and control.
    After your changes have been reviewed and approved, merge the pull request.
    The push to `stable` runs the plans again, then waits for a maintainer to
    approve the GitHub **`production`** environment (contact
-   [it@polinetwork.org](mailto:it@polinetwork.org) if you need an approval).
+   the [IT team](/docs/intro#contacts) if you need an approval).
    Once approved, it applies `k3s` first and `legacy` second. You don't run
    `terraform apply` yourself.
 
@@ -3182,7 +3271,7 @@ manner.
 
 You usually don't have to go looking for problems: Prometheus evaluates alert
 rules and Alertmanager sends them to our **Telegram** alert chat (ask
-[it@polinetwork.org](mailto:it@polinetwork.org) to be added). Critical alerts
+the [IT team](/docs/intro#contacts) to be added). Critical alerts
 repeat every hour, warnings every 12 hours. Among others, you get alerted when:
 
 - the node is short on CPU, memory, disk space or inodes;
@@ -3322,7 +3411,7 @@ If it's your first time accessing the infrastructure, you'll need to set up the 
 
 <Callout type="caution">
 
-This tutorial assumes your account has the right permissions to access the infrastructure. If not, please contact the IT team at [it@polinetwork.org](mailto:it@polinetwork.org).
+This tutorial assumes your account has the right permissions to access the infrastructure. If not, please contact the [IT team](/docs/intro#contacts).
 SSH access to the node is restricted to the **IT Lead** group.
 
 </Callout>
@@ -3348,7 +3437,7 @@ There is no kubeconfig to download: you SSH into the node and run `kubectl` ther
 
 - Enroll it in PoliNetwork's Cloudflare Zero Trust organization
   (*Preferences → Account → Login to Cloudflare Zero Trust*) and log in with your
-  PoliNetwork account. Ask the IT team at [it@polinetwork.org](mailto:it@polinetwork.org) for the organization (team) name.
+  PoliNetwork account. Ask the [IT team](/docs/intro#contacts) for the organization (team) name.
 
 - With WARP connected, SSH into the node:
 
@@ -3389,9 +3478,8 @@ polinetwork-cd repository (e.g. `web`, `backend`, `postgres`). Run
 If Cloudflare is down or the tunnel is broken, you can still reach the VM through
 **Azure Run Command** or the **Serial Console** in the Azure portal (VM `k3s01`,
 resource group `rg-polinetwork`). Use them only for emergencies.
-If you don't have Azure portal access or need help during an outage, contact the IT
-team at [it@polinetwork.org](mailto:it@polinetwork.org) (and the Direttivo at
-[direttivo@polinetwork.org](mailto:direttivo@polinetwork.org) for urgent incidents).
+If you don't have Azure portal access or need help during an outage, contact the [IT team](/docs/intro#contacts)
+(and the [Direttivo](/docs/intro#contacts) for urgent incidents).
 
 </Callout>
 
@@ -3411,9 +3499,9 @@ needed for the old AKS cluster.
 
 | URL | What | Who can log in |
 |-----|------|----------------|
-| [flux.polinetwork.org](https://flux.polinetwork.org) | Flux Web UI: sync status of every app, reconcile/suspend/resume | Users with `flux:access`, via auth.polinetwork.org (ask [it@polinetwork.org](mailto:it@polinetwork.org)) |
-| [monitoring.polinetwork.org](https://monitoring.polinetwork.org) | Grafana dashboards (Prometheus metrics) | PoliNetwork Auth (ask [it@polinetwork.org](mailto:it@polinetwork.org) for access) |
-| [uptime.polinetwork.org](https://uptime.polinetwork.org) | Gatus internal uptime dashboard | `it-member` role, via auth.polinetwork.org (ask [it@polinetwork.org](mailto:it@polinetwork.org)) |
+| [flux.polinetwork.org](https://flux.polinetwork.org) | Flux Web UI: sync status of every app, reconcile/suspend/resume | Users with `flux:access`, via auth.polinetwork.org (ask the [IT team](/docs/intro#contacts)) |
+| [monitoring.polinetwork.org](https://monitoring.polinetwork.org) | Grafana dashboards (Prometheus metrics) | PoliNetwork Auth (ask the [IT team](/docs/intro#contacts) for access) |
+| [uptime.polinetwork.org](https://uptime.polinetwork.org) | Gatus internal uptime dashboard | `it-member` role, via auth.polinetwork.org (ask the [IT team](/docs/intro#contacts)) |
 | [status.polinetwork.org](https://status.polinetwork.org) | Gatus public status page | Public |
 
 ## Port Forwarding [#port-forwarding]
@@ -3449,7 +3537,7 @@ You can use the same template to connect to other services.
 Use the [service architecture](/docs/projects) to find which component owns the behavior you want to change.
 Start with that repository’s guide and run the smallest local setup that exercises the change.
 If you need access to the `PoliNetworkOrg` GitHub organization, a review, or help getting set up, contact
-the IT team at [it@polinetwork.org](mailto:it@polinetwork.org) (see [Contacts](/docs/intro#contacts)).
+the [IT team](/docs/intro#contacts).
 
 ## Find the right repository [#find-the-right-repository]
 

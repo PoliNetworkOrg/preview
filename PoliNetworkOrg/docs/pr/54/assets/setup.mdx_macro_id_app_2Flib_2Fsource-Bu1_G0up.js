@@ -2,7 +2,7 @@ import{i as e}from"./rolldown-runtime-Dd_uD5pT.js";import{t}from"./jsx-runtime-D
 
 <Callout type="caution">
 
-This tutorial assumes your account has the right permissions to access the infrastructure. If not, please contact the IT team at [it@polinetwork.org](mailto:it@polinetwork.org).
+This tutorial assumes your account has the right permissions to access the infrastructure. If not, please contact the [IT team](/docs/intro#contacts).
 SSH access to the node is restricted to the **IT Lead** group.
 
 </Callout>
@@ -28,7 +28,7 @@ There is no kubeconfig to download: you SSH into the node and run \`kubectl\` th
 
 - Enroll it in PoliNetwork's Cloudflare Zero Trust organization
   (*Preferences → Account → Login to Cloudflare Zero Trust*) and log in with your
-  PoliNetwork account. Ask the IT team at [it@polinetwork.org](mailto:it@polinetwork.org) for the organization (team) name.
+  PoliNetwork account. Ask the [IT team](/docs/intro#contacts) for the organization (team) name.
 
 - With WARP connected, SSH into the node:
 
@@ -69,9 +69,8 @@ polinetwork-cd repository (e.g. \`web\`, \`backend\`, \`postgres\`). Run
 If Cloudflare is down or the tunnel is broken, you can still reach the VM through
 **Azure Run Command** or the **Serial Console** in the Azure portal (VM \`k3s01\`,
 resource group \`rg-polinetwork\`). Use them only for emergencies.
-If you don't have Azure portal access or need help during an outage, contact the IT
-team at [it@polinetwork.org](mailto:it@polinetwork.org) (and the Direttivo at
-[direttivo@polinetwork.org](mailto:direttivo@polinetwork.org) for urgent incidents).
+If you don't have Azure portal access or need help during an outage, contact the [IT team](/docs/intro#contacts)
+(and the [Direttivo](/docs/intro#contacts) for urgent incidents).
 
 </Callout>
 
@@ -91,9 +90,9 @@ needed for the old AKS cluster.
 
 | URL | What | Who can log in |
 |-----|------|----------------|
-| [flux.polinetwork.org](https://flux.polinetwork.org) | Flux Web UI: sync status of every app, reconcile/suspend/resume | Users with \`flux:access\`, via auth.polinetwork.org (ask [it@polinetwork.org](mailto:it@polinetwork.org)) |
-| [monitoring.polinetwork.org](https://monitoring.polinetwork.org) | Grafana dashboards (Prometheus metrics) | PoliNetwork Auth (ask [it@polinetwork.org](mailto:it@polinetwork.org) for access) |
-| [uptime.polinetwork.org](https://uptime.polinetwork.org) | Gatus internal uptime dashboard | \`it-member\` role, via auth.polinetwork.org (ask [it@polinetwork.org](mailto:it@polinetwork.org)) |
+| [flux.polinetwork.org](https://flux.polinetwork.org) | Flux Web UI: sync status of every app, reconcile/suspend/resume | Users with \`flux:access\`, via auth.polinetwork.org (ask the [IT team](/docs/intro#contacts)) |
+| [monitoring.polinetwork.org](https://monitoring.polinetwork.org) | Grafana dashboards (Prometheus metrics) | PoliNetwork Auth (ask the [IT team](/docs/intro#contacts) for access) |
+| [uptime.polinetwork.org](https://uptime.polinetwork.org) | Gatus internal uptime dashboard | \`it-member\` role, via auth.polinetwork.org (ask the [IT team](/docs/intro#contacts)) |
 | [status.polinetwork.org](https://status.polinetwork.org) | Gatus public status page | Public |
 
 ## Port Forwarding [#port-forwarding]
@@ -122,31 +121,30 @@ Run \`kubectl get svc -n <namespace>\` on the node to find service names and por
 You can use the same template to connect to other services.
 
 </Callout>
-`,a={contents:[{heading:void 0,content:`If it's your first time accessing the infrastructure, you'll need to set up the tools and configure them.`},{heading:void 0,content:`This tutorial assumes your account has the right permissions to access the infrastructure. If not, please contact the IT team at it@polinetwork.org.
+`,a={contents:[{heading:void 0,content:`If it's your first time accessing the infrastructure, you'll need to set up the tools and configure them.`},{heading:void 0,content:`This tutorial assumes your account has the right permissions to access the infrastructure. If not, please contact the IT team.
 SSH access to the node is restricted to the **IT Lead** group.`},{heading:`how-access-works`,content:"The K3s node `k3s01` lives at the private address `10.43.1.4`, inside the Azure\nVNet `vnet-k3s`. The Azure firewall (NSG) denies all inbound traffic except\nWireGuard (`UDP 48726`); no HTTP or SSH traffic reaches the VM directly from the\nInternet:"},{heading:`how-access-works`,content:"websites reach the cluster through a **Cloudflare Tunnel** (an outbound connection\nopened by `cloudflared` pods running in the cluster);"},{heading:`how-access-works`,content:`people reach the VM through **Cloudflare WARP**, which routes \`10.43.1.4\` through
 the same tunnel, and **Cloudflare Access for Infrastructure**, which signs a
 short-lived SSH certificate after you log in with your PoliNetwork account.`},{heading:`how-access-works`,content:"There is no kubeconfig to download: you SSH into the node and run `kubectl` there."},{heading:`cloudflare-warp--ssh`,content:`Install the Cloudflare WARP client.`},{heading:`cloudflare-warp--ssh`,content:`Enroll it in PoliNetwork's Cloudflare Zero Trust organization
 (*Preferences → Account → Login to Cloudflare Zero Trust*) and log in with your
-PoliNetwork account. Ask the IT team at it@polinetwork.org for the organization (team) name.`},{heading:`cloudflare-warp--ssh`,content:`With WARP connected, SSH into the node:`},{heading:`cloudflare-warp--ssh`,content:`The first time, your browser asks you to authenticate. You don't need an SSH key:
+PoliNetwork account. Ask the IT team for the organization (team) name.`},{heading:`cloudflare-warp--ssh`,content:`With WARP connected, SSH into the node:`},{heading:`cloudflare-warp--ssh`,content:`The first time, your browser asks you to authenticate. You don't need an SSH key:
 Cloudflare issues a short-lived certificate for the \`pnadmin\` user, and the node
 only accepts keys and Cloudflare Access certificates (no passwords, no root login).`},{heading:`cloudflare-warp--ssh`,content:"To check if everything is working, run `k3s kubectl get pods -n <namespace>`. You should see a list of pods."},{heading:`cloudflare-warp--ssh`,content:"`pnadmin` is in the `k3s-admin` group, which can read the K3s kubeconfig, so\n`k3s kubectl` works without `sudo`. Add an alias to save some typing:"},{heading:`cloudflare-warp--ssh`,content:"The rest of the docs write `kubectl` and assume this alias."},{heading:`cloudflare-warp--ssh`,content:"The possible values of `<namespace>` match the folders in\n`apps/` in the\npolinetwork-cd repository (e.g. `web`, `backend`, `postgres`). Run\n`kubectl get namespaces` to see them all."},{heading:`cloudflare-warp--ssh`,content:`If Cloudflare is down or the tunnel is broken, you can still reach the VM through
 **Azure Run Command** or the **Serial Console** in the Azure portal (VM \`k3s01\`,
 resource group \`rg-polinetwork\`). Use them only for emergencies.
-If you don't have Azure portal access or need help during an outage, contact the IT
-team at it@polinetwork.org (and the Direttivo at
-direttivo@polinetwork.org for urgent incidents).`},{heading:`azure-cli`,content:`You still need the Azure CLI to manage secrets in Key Vault and to inspect Azure
-resources.`},{heading:`azure-cli`,content:`Download and install the Azure CLI.`},{heading:`azure-cli`,content:"Run `az login` to log in."},{heading:`azure-cli`,content:"You don't need `az aks get-credentials` or `kubelogin` anymore: those were only\nneeded for the old AKS cluster."},{heading:`web-dashboards`,content:`| URL                  | What                                                            | Who can log in                                                              |
-| -------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| flux.polinetwork.org | Flux Web UI: sync status of every app, reconcile/suspend/resume | Users with \`flux:access\`, via auth.polinetwork.org (ask it@polinetwork.org) |`,table:`table-0`},{heading:`web-dashboards`,content:`| URL                        | What                                    | Who can log in                                       |
-| -------------------------- | --------------------------------------- | ---------------------------------------------------- |
-| monitoring.polinetwork.org | Grafana dashboards (Prometheus metrics) | PoliNetwork Auth (ask it@polinetwork.org for access) |`,table:`table-0`},{heading:`web-dashboards`,content:`| URL                    | What                            | Who can log in                                                      |
-| ---------------------- | ------------------------------- | ------------------------------------------------------------------- |
-| uptime.polinetwork.org | Gatus internal uptime dashboard | \`it-member\` role, via auth.polinetwork.org (ask it@polinetwork.org) |`,table:`table-0`},{heading:`web-dashboards`,content:`| URL                    | What                     | Who can log in |
+If you don't have Azure portal access or need help during an outage, contact the IT team
+(and the Direttivo for urgent incidents).`},{heading:`azure-cli`,content:`You still need the Azure CLI to manage secrets in Key Vault and to inspect Azure
+resources.`},{heading:`azure-cli`,content:`Download and install the Azure CLI.`},{heading:`azure-cli`,content:"Run `az login` to log in."},{heading:`azure-cli`,content:"You don't need `az aks get-credentials` or `kubelogin` anymore: those were only\nneeded for the old AKS cluster."},{heading:`web-dashboards`,content:`| URL                  | What                                                            | Who can log in                                                       |
+| -------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------- |
+| flux.polinetwork.org | Flux Web UI: sync status of every app, reconcile/suspend/resume | Users with \`flux:access\`, via auth.polinetwork.org (ask the IT team) |`,table:`table-0`},{heading:`web-dashboards`,content:`| URL                        | What                                    | Who can log in                                |
+| -------------------------- | --------------------------------------- | --------------------------------------------- |
+| monitoring.polinetwork.org | Grafana dashboards (Prometheus metrics) | PoliNetwork Auth (ask the IT team for access) |`,table:`table-0`},{heading:`web-dashboards`,content:`| URL                    | What                            | Who can log in                                               |
+| ---------------------- | ------------------------------- | ------------------------------------------------------------ |
+| uptime.polinetwork.org | Gatus internal uptime dashboard | \`it-member\` role, via auth.polinetwork.org (ask the IT team) |`,table:`table-0`},{heading:`web-dashboards`,content:`| URL                    | What                     | Who can log in |
 | ---------------------- | ------------------------ | -------------- |
 | status.polinetwork.org | Gatus public status page | Public         |`,table:`table-0`},{heading:`port-forwarding`,content:`To access services running on the cluster (such as the PostgreSQL database), you
 need two hops: \`kubectl port-forward\` on the node, and an SSH tunnel from your
 machine to the node. You can do both with one command:`},{heading:`port-forwarding`,content:"For example, to reach PostgreSQL on `localhost:5432`:"},{heading:`port-forwarding`,content:"Keep the command running while you use the connection, and stop it with `Ctrl+C`."},{heading:`port-forwarding`,content:"Run `kubectl get svc -n <namespace>` on the node to find service names and ports.\nYou can use the same template to connect to other services."}],headings:[{id:`how-access-works`,content:`How access works`},{id:`cloudflare-warp--ssh`,content:`Cloudflare WARP & SSH`},{id:`azure-cli`,content:`Azure CLI`},{id:`web-dashboards`,content:`Web dashboards`},{id:`port-forwarding`,content:`Port Forwarding`}]},o=[{depth:2,url:`#how-access-works`,title:(0,n.jsx)(n.Fragment,{children:`How access works`})},{depth:2,url:`#cloudflare-warp--ssh`,title:(0,n.jsx)(n.Fragment,{children:`Cloudflare WARP & SSH`})},{depth:2,url:`#azure-cli`,title:(0,n.jsx)(n.Fragment,{children:`Azure CLI`})},{depth:2,url:`#web-dashboards`,title:(0,n.jsx)(n.Fragment,{children:`Web dashboards`})},{depth:2,url:`#port-forwarding`,title:(0,n.jsx)(n.Fragment,{children:`Port Forwarding`})}];function s(e){let t={a:`a`,code:`code`,em:`em`,h2:`h2`,li:`li`,p:`p`,pre:`pre`,span:`span`,strong:`strong`,table:`table`,tbody:`tbody`,td:`td`,th:`th`,thead:`thead`,tr:`tr`,ul:`ul`,...e.components},{Callout:r}=t;return r||l(`Callout`,!0),(0,n.jsxs)(n.Fragment,{children:[(0,n.jsx)(t.p,{children:`If it's your first time accessing the infrastructure, you'll need to set up the tools and configure them.`}),`
-`,(0,n.jsx)(r,{type:`caution`,children:(0,n.jsxs)(t.p,{children:[`This tutorial assumes your account has the right permissions to access the infrastructure. If not, please contact the IT team at `,(0,n.jsx)(t.a,{href:`mailto:it@polinetwork.org`,children:`it@polinetwork.org`}),`.
+`,(0,n.jsx)(r,{type:`caution`,children:(0,n.jsxs)(t.p,{children:[`This tutorial assumes your account has the right permissions to access the infrastructure. If not, please contact the `,(0,n.jsx)(t.a,{href:`/docs/intro#contacts`,children:`IT team`}),`.
 SSH access to the node is restricted to the `,(0,n.jsx)(t.strong,{children:`IT Lead`}),` group.`]})}),`
 `,(0,n.jsx)(t.h2,{id:`how-access-works`,children:`How access works`}),`
 `,(0,n.jsxs)(t.p,{children:[`The K3s node `,(0,n.jsx)(t.code,{children:`k3s01`}),` lives at the private address `,(0,n.jsx)(t.code,{children:`10.43.1.4`}),`, inside the Azure
@@ -169,7 +167,7 @@ short-lived SSH certificate after you log in with your PoliNetwork account.`]}),
 `,(0,n.jsxs)(t.li,{children:[`
 `,(0,n.jsxs)(t.p,{children:[`Enroll it in PoliNetwork's Cloudflare Zero Trust organization
 (`,(0,n.jsx)(t.em,{children:`Preferences → Account → Login to Cloudflare Zero Trust`}),`) and log in with your
-PoliNetwork account. Ask the IT team at `,(0,n.jsx)(t.a,{href:`mailto:it@polinetwork.org`,children:`it@polinetwork.org`}),` for the organization (team) name.`]}),`
+PoliNetwork account. Ask the `,(0,n.jsx)(t.a,{href:`/docs/intro#contacts`,children:`IT team`}),` for the organization (team) name.`]}),`
 `]}),`
 `,(0,n.jsxs)(t.li,{children:[`
 `,(0,n.jsx)(t.p,{children:`With WARP connected, SSH into the node:`}),`
@@ -191,9 +189,8 @@ polinetwork-cd repository (e.g. `,(0,n.jsx)(t.code,{children:`web`}),`, `,(0,n.j
 `,(0,n.jsx)(r,{type:`danger`,title:`Break-glass access`,children:(0,n.jsxs)(t.p,{children:[`If Cloudflare is down or the tunnel is broken, you can still reach the VM through
 `,(0,n.jsx)(t.strong,{children:`Azure Run Command`}),` or the `,(0,n.jsx)(t.strong,{children:`Serial Console`}),` in the Azure portal (VM `,(0,n.jsx)(t.code,{children:`k3s01`}),`,
 resource group `,(0,n.jsx)(t.code,{children:`rg-polinetwork`}),`). Use them only for emergencies.
-If you don't have Azure portal access or need help during an outage, contact the IT
-team at `,(0,n.jsx)(t.a,{href:`mailto:it@polinetwork.org`,children:`it@polinetwork.org`}),` (and the Direttivo at
-`,(0,n.jsx)(t.a,{href:`mailto:direttivo@polinetwork.org`,children:`direttivo@polinetwork.org`}),` for urgent incidents).`]})}),`
+If you don't have Azure portal access or need help during an outage, contact the `,(0,n.jsx)(t.a,{href:`/docs/intro#contacts`,children:`IT team`}),`
+(and the `,(0,n.jsx)(t.a,{href:`/docs/intro#contacts`,children:`Direttivo`}),` for urgent incidents).`]})}),`
 `,(0,n.jsx)(t.h2,{id:`azure-cli`,children:`Azure CLI`}),`
 `,(0,n.jsx)(t.p,{children:`You still need the Azure CLI to manage secrets in Key Vault and to inspect Azure
 resources.`}),`
@@ -208,7 +205,7 @@ resources.`}),`
 `,(0,n.jsxs)(t.p,{children:[`You don't need `,(0,n.jsx)(t.code,{children:`az aks get-credentials`}),` or `,(0,n.jsx)(t.code,{children:`kubelogin`}),` anymore: those were only
 needed for the old AKS cluster.`]}),`
 `,(0,n.jsx)(t.h2,{id:`web-dashboards`,children:`Web dashboards`}),`
-`,(0,n.jsxs)(t.table,{children:[(0,n.jsx)(t.thead,{children:(0,n.jsxs)(t.tr,{children:[(0,n.jsx)(t.th,{children:`URL`}),(0,n.jsx)(t.th,{children:`What`}),(0,n.jsx)(t.th,{children:`Who can log in`})]})}),(0,n.jsxs)(t.tbody,{children:[(0,n.jsxs)(t.tr,{children:[(0,n.jsx)(t.td,{children:(0,n.jsx)(t.a,{href:`https://flux.polinetwork.org`,children:`flux.polinetwork.org`})}),(0,n.jsx)(t.td,{children:`Flux Web UI: sync status of every app, reconcile/suspend/resume`}),(0,n.jsxs)(t.td,{children:[`Users with `,(0,n.jsx)(t.code,{children:`flux:access`}),`, via auth.polinetwork.org (ask `,(0,n.jsx)(t.a,{href:`mailto:it@polinetwork.org`,children:`it@polinetwork.org`}),`)`]})]}),(0,n.jsxs)(t.tr,{children:[(0,n.jsx)(t.td,{children:(0,n.jsx)(t.a,{href:`https://monitoring.polinetwork.org`,children:`monitoring.polinetwork.org`})}),(0,n.jsx)(t.td,{children:`Grafana dashboards (Prometheus metrics)`}),(0,n.jsxs)(t.td,{children:[`PoliNetwork Auth (ask `,(0,n.jsx)(t.a,{href:`mailto:it@polinetwork.org`,children:`it@polinetwork.org`}),` for access)`]})]}),(0,n.jsxs)(t.tr,{children:[(0,n.jsx)(t.td,{children:(0,n.jsx)(t.a,{href:`https://uptime.polinetwork.org`,children:`uptime.polinetwork.org`})}),(0,n.jsx)(t.td,{children:`Gatus internal uptime dashboard`}),(0,n.jsxs)(t.td,{children:[(0,n.jsx)(t.code,{children:`it-member`}),` role, via auth.polinetwork.org (ask `,(0,n.jsx)(t.a,{href:`mailto:it@polinetwork.org`,children:`it@polinetwork.org`}),`)`]})]}),(0,n.jsxs)(t.tr,{children:[(0,n.jsx)(t.td,{children:(0,n.jsx)(t.a,{href:`https://status.polinetwork.org`,children:`status.polinetwork.org`})}),(0,n.jsx)(t.td,{children:`Gatus public status page`}),(0,n.jsx)(t.td,{children:`Public`})]})]})]}),`
+`,(0,n.jsxs)(t.table,{children:[(0,n.jsx)(t.thead,{children:(0,n.jsxs)(t.tr,{children:[(0,n.jsx)(t.th,{children:`URL`}),(0,n.jsx)(t.th,{children:`What`}),(0,n.jsx)(t.th,{children:`Who can log in`})]})}),(0,n.jsxs)(t.tbody,{children:[(0,n.jsxs)(t.tr,{children:[(0,n.jsx)(t.td,{children:(0,n.jsx)(t.a,{href:`https://flux.polinetwork.org`,children:`flux.polinetwork.org`})}),(0,n.jsx)(t.td,{children:`Flux Web UI: sync status of every app, reconcile/suspend/resume`}),(0,n.jsxs)(t.td,{children:[`Users with `,(0,n.jsx)(t.code,{children:`flux:access`}),`, via auth.polinetwork.org (ask the `,(0,n.jsx)(t.a,{href:`/docs/intro#contacts`,children:`IT team`}),`)`]})]}),(0,n.jsxs)(t.tr,{children:[(0,n.jsx)(t.td,{children:(0,n.jsx)(t.a,{href:`https://monitoring.polinetwork.org`,children:`monitoring.polinetwork.org`})}),(0,n.jsx)(t.td,{children:`Grafana dashboards (Prometheus metrics)`}),(0,n.jsxs)(t.td,{children:[`PoliNetwork Auth (ask the `,(0,n.jsx)(t.a,{href:`/docs/intro#contacts`,children:`IT team`}),` for access)`]})]}),(0,n.jsxs)(t.tr,{children:[(0,n.jsx)(t.td,{children:(0,n.jsx)(t.a,{href:`https://uptime.polinetwork.org`,children:`uptime.polinetwork.org`})}),(0,n.jsx)(t.td,{children:`Gatus internal uptime dashboard`}),(0,n.jsxs)(t.td,{children:[(0,n.jsx)(t.code,{children:`it-member`}),` role, via auth.polinetwork.org (ask the `,(0,n.jsx)(t.a,{href:`/docs/intro#contacts`,children:`IT team`}),`)`]})]}),(0,n.jsxs)(t.tr,{children:[(0,n.jsx)(t.td,{children:(0,n.jsx)(t.a,{href:`https://status.polinetwork.org`,children:`status.polinetwork.org`})}),(0,n.jsx)(t.td,{children:`Gatus public status page`}),(0,n.jsx)(t.td,{children:`Public`})]})]})]}),`
 `,(0,n.jsx)(t.h2,{id:`port-forwarding`,children:`Port Forwarding`}),`
 `,(0,n.jsxs)(t.p,{children:[`To access services running on the cluster (such as the PostgreSQL database), you
 need two hops: `,(0,n.jsx)(t.code,{children:`kubectl port-forward`}),` on the node, and an SSH tunnel from your
