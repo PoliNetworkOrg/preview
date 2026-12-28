@@ -43,8 +43,8 @@ Our organization leverages Terraform to manage our Azure cloud infrastructure fo
 <Callout type="warning">
 
 To run terraform commands you need to have the right permissions and credentials.
-If you are not sure about your permissions, please contact the IT team at
-[it@polinetwork.org](mailto:it@polinetwork.org) (but if you have to ask you
+If you are not sure about your permissions, please contact the [IT team](/docs/intro#contacts)
+(but if you have to ask you
 probably shouldn't run \`apply\` yourself anyway).
 
 If you haven't yet set up the Azure CLI please refer to the [setup guide](/docs/infrastructure/getting-started/setup#azure-cli).
@@ -139,7 +139,7 @@ cloud infrastructure with Terraform.
 Our modular design, state management strategy,
 and access controls are tailored to our current operational needs and funding
 situation—but they are not set in stone. Please feel free to reach out to the
-IT team at [it@polinetwork.org](mailto:it@polinetwork.org) if you have any questions or suggestions.
+[IT team](/docs/intro#contacts) if you have any questions or suggestions.
 
 </Callout>
 
@@ -183,9 +183,7 @@ Terraform operations do not conflict with each other.
 
 Given the critical nature of our infrastructure, modifications (e.g., running
 \`terraform apply\`) are restricted to personnel with sufficient clearance. As an
-association, any infrastructure changes require approval from either the IT Lead
-([it@polinetwork.org](mailto:it@polinetwork.org)) or the Direttivo
-([direttivo@polinetwork.org](mailto:direttivo@polinetwork.org)). All authorization is managed through
+association, any infrastructure changes require approval from either the [IT Lead](/docs/intro#contacts) or the [Direttivo](/docs/intro#contacts). All authorization is managed through
 **Microsoft's Entra ID system**, ensuring that only properly authenticated and
 authorized users can perform these operations.
 
@@ -204,7 +202,7 @@ we use Azure as our cloud provider.
 You can find more about our benefits [here](https://www.microsoft.com/en-us/nonprofits/azure).
 
 If you have access to the adminorg account (contact
-[it@polinetwork.org](mailto:it@polinetwork.org) if you need status information),
+the [IT team](/docs/intro#contacts) if you need status information),
 you can check the current status of our Azure grant
 [here](https://www.microsoftazuresponsorships.com/).
 
@@ -247,7 +245,7 @@ consistency and control.
    After your changes have been reviewed and approved, merge the pull request.
    The push to \`stable\` runs the plans again, then waits for a maintainer to
    approve the GitHub **\`production\`** environment (contact
-   [it@polinetwork.org](mailto:it@polinetwork.org) if you need an approval).
+   the [IT team](/docs/intro#contacts) if you need an approval).
    Once approved, it applies \`k3s\` first and \`legacy\` second. You don't run
    \`terraform apply\` yourself.
 
@@ -313,8 +311,8 @@ official documentation.`},{heading:`what-is-terraform`,content:`You'll also need
 permissions to manage the resources in our Azure subscription (more on this
 here).`},{heading:`what-is-terraform`,content:`Once you have logged in to the Azure CLI, select the subscription and export it
 for the provider:`},{heading:`what-is-terraform`,content:`More about this in the repository README.`},{heading:`why-we-use-terraform`,content:`Our organization leverages Terraform to manage our Azure cloud infrastructure for several important reasons:`},{heading:`why-we-use-terraform`,content:`**Consistency:** Defining our infrastructure as code ensures that every environment is configured the same way, reducing the chance of human error.`},{heading:`why-we-use-terraform`,content:`**Automation:** Terraform automates the provisioning and modification of resources, streamlining our deployment processes.`},{heading:`why-we-use-terraform`,content:`**Version Control:** Storing Terraform configurations in version control systems allows us to track changes, collaborate effectively, and revert to previous versions if needed.`},{heading:`why-we-use-terraform`,content:`**Modularity:** Terraform encourages breaking down the infrastructure into reusable modules, which simplifies management and enhances maintainability.`},{heading:`how-terraform-works`,content:`To run terraform commands you need to have the right permissions and credentials.
-If you are not sure about your permissions, please contact the IT team at
-it@polinetwork.org (but if you have to ask you
+If you are not sure about your permissions, please contact the IT team
+(but if you have to ask you
 probably shouldn't run \`apply\` yourself anyway).`},{heading:`how-terraform-works`,content:`If you haven't yet set up the Azure CLI please refer to the setup guide.`},{heading:`how-terraform-works`,content:`Terraform operates through a simple yet powerful workflow:`},{heading:`how-terraform-works`,content:"**Write:** You define the infrastructure in configuration files (typically with a `.tf` extension)."},{heading:`how-terraform-works`,content:"**Plan:** Running `terraform plan` generates an execution plan, showing you the changes Terraform will make to achieve the desired state."},{heading:`how-terraform-works`,content:"**Apply:** Executing `terraform apply` implements the changes, creating or updating the infrastructure accordingly."},{heading:`how-terraform-works`,content:`Running Terraform commands can modify the cloud infrastructure.`},{heading:`how-terraform-works`,content:`**THIS CAN INCUR COSTS OR CAUSE DOWNTIME AND PERMANENT DATA LOSS IF NOT DONE PROPERLY.**`},{heading:`how-terraform-works`,content:"Always review the execution plan (`terraform plan`) before applying changes."},{heading:`terraform-code-vs-terraform-state-vs-azure-state`,content:`**Terraform Code:**  
 This consists of the configuration files that describe your desired
 infrastructure. These files are the blueprint for what you want the infrastructure to look like.`},{heading:`terraform-code-vs-terraform-state-vs-azure-state`,content:`**Terraform State:**  
@@ -347,23 +345,21 @@ and constraints, it's worth noting that other approaches exist for managing
 cloud infrastructure with Terraform.`},{heading:`repository-overview`,content:`Our modular design, state management strategy,
 and access controls are tailored to our current operational needs and funding
 situation—but they are not set in stone. Please feel free to reach out to the
-IT team at it@polinetwork.org if you have any questions or suggestions.`},{heading:`infrastructure-structure`,content:`Our repository is organized to clearly separate concerns and promote reusability.
+IT team if you have any questions or suggestions.`},{heading:`infrastructure-structure`,content:`Our repository is organized to clearly separate concerns and promote reusability.
 While the exact folder structure may vary, a typical layout looks like this:`},{heading:`state-management`,content:`We use an **Azure Storage Account** for managing the Terraform state. The state
 files are stored within a dedicated container named \`terraform-state\`,
 as defined in our **storage** module:`},{heading:`state-management`,content:"| Root                  | State file      |\n| --------------------- | --------------- |\n| `environments/legacy` | `state.tfstate` |",table:`table-0`},{heading:`state-management`,content:"| Root               | State file    |\n| ------------------ | ------------- |\n| `environments/k3s` | `k3s.tfstate` |",table:`table-0`},{heading:`state-management`,content:`The integrated leasing mechanism provided
 by the Azure Storage Account is used for state locking, ensuring that concurrent
 Terraform operations do not conflict with each other.`},{heading:`access-and-authorization`,content:`Given the critical nature of our infrastructure, modifications (e.g., running
 \`terraform apply\`) are restricted to personnel with sufficient clearance. As an
-association, any infrastructure changes require approval from either the IT Lead
-(it@polinetwork.org) or the Direttivo
-(direttivo@polinetwork.org). All authorization is managed through
+association, any infrastructure changes require approval from either the IT Lead or the Direttivo. All authorization is managed through
 **Microsoft's Entra ID system**, ensuring that only properly authenticated and
 authorized users can perform these operations.`},{heading:`funding-and-nonprofit-considerations`,content:`As a nonprofit organization, we benefit from a **Microsoft Azure Grant for Nonprofits**,
 which provides us with a budget of **$2,000 USD per year**. This support helps offset
 our cloud costs and underpins our commitment to maintaining a robust and scalable
 infrastructure.`},{heading:`funding-and-nonprofit-considerations`,content:`This is one of the core reasons we are structured as a nonprofit organization, and why
 we use Azure as our cloud provider.`},{heading:`funding-and-nonprofit-considerations`,content:`You can find more about our benefits here.`},{heading:`funding-and-nonprofit-considerations`,content:`If you have access to the adminorg account (contact
-it@polinetwork.org if you need status information),
+the IT team if you need status information),
 you can check the current status of our Azure grant
 here.`},{heading:`making-changes-to-the-infrastructure`,content:`This section provides a basic guide on how to update our infrastructure using
 Terraform and introduces some of the automated workflows that help us maintain
@@ -379,7 +375,7 @@ When you open a pull request, our **Infracost workflow** is triggered
 automatically. This workflow calculates the estimated cost impact of your
 changes and posts a report in the pull request comments, so you can review
 any potential cost implications before merging.`},{heading:`basic-workflow-for-infrastructure-changes`,content:`If you want to run Infracost locally, you can install it by following the
-official documentation.`},{heading:`basic-workflow-for-infrastructure-changes`,content:"**Apply the Changes:**  \nAfter your changes have been reviewed and approved, merge the pull request.\nThe push to `stable` runs the plans again, then waits for a maintainer to\napprove the GitHub **`production`** environment (contact\nit@polinetwork.org if you need an approval).\nOnce approved, it applies `k3s` first and `legacy` second. You don't run\n`terraform apply` yourself."},{heading:`basic-workflow-for-infrastructure-changes`,content:`**Drift Detection:**  
+official documentation.`},{heading:`basic-workflow-for-infrastructure-changes`,content:"**Apply the Changes:**  \nAfter your changes have been reviewed and approved, merge the pull request.\nThe push to `stable` runs the plans again, then waits for a maintainer to\napprove the GitHub **`production`** environment (contact\nthe IT team if you need an approval).\nOnce approved, it applies `k3s` first and `legacy` second. You don't run\n`terraform apply` yourself."},{heading:`basic-workflow-for-infrastructure-changes`,content:`**Drift Detection:**  
 A nightly **Drift workflow** runs to detect any discrepancies between the
 current Terraform state and the actual state in Azure. If this workflow
 detects a drift from what the \`terraform plan\` output would predict, it
@@ -412,8 +408,8 @@ for the provider:`}),(0,n.jsx)(n.Fragment,{children:(0,n.jsx)(t.pre,{className:`
 `]}),`
 `,(0,n.jsx)(t.h3,{id:`how-terraform-works`,children:`How Terraform Works`}),`
 `,(0,n.jsxs)(r,{type:`warning`,children:[(0,n.jsxs)(t.p,{children:[`To run terraform commands you need to have the right permissions and credentials.
-If you are not sure about your permissions, please contact the IT team at
-`,(0,n.jsx)(t.a,{href:`mailto:it@polinetwork.org`,children:`it@polinetwork.org`}),` (but if you have to ask you
+If you are not sure about your permissions, please contact the `,(0,n.jsx)(t.a,{href:`/docs/intro#contacts`,children:`IT team`}),`
+(but if you have to ask you
 probably shouldn't run `,(0,n.jsx)(t.code,{children:`apply`}),` yourself anyway).`]}),(0,n.jsxs)(t.p,{children:[`If you haven't yet set up the Azure CLI please refer to the `,(0,n.jsx)(t.a,{href:`/docs/infrastructure/getting-started/setup#azure-cli`,children:`setup guide`}),`.`]})]}),`
 `,(0,n.jsx)(t.p,{children:`Terraform operates through a simple yet powerful workflow:`}),`
 `,(0,n.jsxs)(t.ol,{children:[`
@@ -491,7 +487,7 @@ and constraints, it's worth noting that other approaches exist for managing
 cloud infrastructure with Terraform.`}),(0,n.jsxs)(t.p,{children:[`Our modular design, state management strategy,
 and access controls are tailored to our current operational needs and funding
 situation—but they are not set in stone. Please feel free to reach out to the
-IT team at `,(0,n.jsx)(t.a,{href:`mailto:it@polinetwork.org`,children:`it@polinetwork.org`}),` if you have any questions or suggestions.`]})]}),`
+`,(0,n.jsx)(t.a,{href:`/docs/intro#contacts`,children:`IT team`}),` if you have any questions or suggestions.`]})]}),`
 `,(0,n.jsx)(t.h3,{id:`infrastructure-structure`,children:`Infrastructure Structure`}),`
 `,(0,n.jsx)(t.p,{children:`Our repository is organized to clearly separate concerns and promote reusability.
 While the exact folder structure may vary, a typical layout looks like this:`}),`
@@ -519,9 +515,7 @@ Terraform operations do not conflict with each other.`}),`
 `,(0,n.jsx)(t.h3,{id:`access-and-authorization`,children:`Access and Authorization`}),`
 `,(0,n.jsxs)(t.p,{children:[`Given the critical nature of our infrastructure, modifications (e.g., running
 `,(0,n.jsx)(t.code,{children:`terraform apply`}),`) are restricted to personnel with sufficient clearance. As an
-association, any infrastructure changes require approval from either the IT Lead
-(`,(0,n.jsx)(t.a,{href:`mailto:it@polinetwork.org`,children:`it@polinetwork.org`}),`) or the Direttivo
-(`,(0,n.jsx)(t.a,{href:`mailto:direttivo@polinetwork.org`,children:`direttivo@polinetwork.org`}),`). All authorization is managed through
+association, any infrastructure changes require approval from either the `,(0,n.jsx)(t.a,{href:`/docs/intro#contacts`,children:`IT Lead`}),` or the `,(0,n.jsx)(t.a,{href:`/docs/intro#contacts`,children:`Direttivo`}),`. All authorization is managed through
 `,(0,n.jsx)(t.strong,{children:`Microsoft's Entra ID system`}),`, ensuring that only properly authenticated and
 authorized users can perform these operations.`]}),`
 `,(0,n.jsx)(t.h3,{id:`funding-and-nonprofit-considerations`,children:`Funding and Nonprofit Considerations`}),`
@@ -531,7 +525,7 @@ our cloud costs and underpins our commitment to maintaining a robust and scalabl
 infrastructure.`]}),`
 `,(0,n.jsxs)(r,{type:`info`,children:[(0,n.jsx)(t.p,{children:`This is one of the core reasons we are structured as a nonprofit organization, and why
 we use Azure as our cloud provider.`}),(0,n.jsxs)(t.p,{children:[`You can find more about our benefits `,(0,n.jsx)(t.a,{href:`https://www.microsoft.com/en-us/nonprofits/azure`,children:`here`}),`.`]}),(0,n.jsxs)(t.p,{children:[`If you have access to the adminorg account (contact
-`,(0,n.jsx)(t.a,{href:`mailto:it@polinetwork.org`,children:`it@polinetwork.org`}),` if you need status information),
+the `,(0,n.jsx)(t.a,{href:`/docs/intro#contacts`,children:`IT team`}),` if you need status information),
 you can check the current status of our Azure grant
 `,(0,n.jsx)(t.a,{href:`https://www.microsoftazuresponsorships.com/`,children:`here`}),`.`]})]}),`
 `,(0,n.jsx)(t.h2,{id:`making-changes-to-the-infrastructure`,children:`Making Changes to the Infrastructure`}),`
@@ -570,7 +564,7 @@ any potential cost implications before merging.`]}),`
 `,`After your changes have been reviewed and approved, merge the pull request.
 The push to `,(0,n.jsx)(t.code,{children:`stable`}),` runs the plans again, then waits for a maintainer to
 approve the GitHub `,(0,n.jsx)(t.strong,{children:(0,n.jsx)(t.code,{children:`production`})}),` environment (contact
-`,(0,n.jsx)(t.a,{href:`mailto:it@polinetwork.org`,children:`it@polinetwork.org`}),` if you need an approval).
+the `,(0,n.jsx)(t.a,{href:`/docs/intro#contacts`,children:`IT team`}),` if you need an approval).
 Once approved, it applies `,(0,n.jsx)(t.code,{children:`k3s`}),` first and `,(0,n.jsx)(t.code,{children:`legacy`}),` second. You don't run
 `,(0,n.jsx)(t.code,{children:`terraform apply`}),` yourself.`]}),`
 `]}),`

@@ -214,8 +214,8 @@ has to re-read them.)
 ## Key Vault management [#key-vault-management]
 
 You need the Azure CLI, logged in with an account that has the
-**Key Vault Secrets Officer** role on the vault. If you don't have it, contact the IT
-team at [it@polinetwork.org](mailto:it@polinetwork.org) to request access or have the
+**Key Vault Secrets Officer** role on the vault. If you don't have it, contact the [IT team](/docs/intro#contacts)
+to request access or have the
 secret added for you.
 
 ### Add or update a secret [#add-or-update-a-secret]
@@ -365,8 +365,8 @@ Secret as a volume was required by the old CSI driver; with ESO it's only extra
 YAML, and no app does it anymore. Keep it for an app that can only read its
 configuration from files.`},{heading:`deploy-and-check`,content:`Open a PR into polinetwork-cd. Once it's merged, Flux applies it. Then, from the node:`},{heading:`updating-a-secret-value`,content:"ESO re-reads Key Vault every `refreshInterval` (1 hour). To pick up a new value\nimmediately, force a sync:"},{heading:`updating-a-secret-value`,content:`Environment variables are read only when a container starts, so restart the app:`},{heading:`updating-a-secret-value`,content:`(Secrets mounted as files are updated in place after a short delay, but the app
 has to re-read them.)`},{heading:`key-vault-management`,content:`You need the Azure CLI, logged in with an account that has the
-**Key Vault Secrets Officer** role on the vault. If you don't have it, contact the IT
-team at it@polinetwork.org to request access or have the
+**Key Vault Secrets Officer** role on the vault. If you don't have it, contact the IT team
+to request access or have the
 secret added for you.`},{heading:`add-or-update-a-secret`,content:`You can add (or update) a secret with the following command:`},{heading:`add-or-update-a-secret`,content:`If the secret value is too long or you don't want to copy/paste in terminal (and
 leave it in your shell history) you can use a file instead.`},{heading:`add-or-update-a-secret`,content:`Paste the secret value into a text file (no extension or ".txt" is valid) on a **single line**`},{heading:`add-or-update-a-secret`,content:`Run the following command`},{heading:`add-or-update-a-secret`,content:`Delete the file`},{heading:`delete-a-secret`,content:"Remove it from every `ExternalSecret` first, otherwise the `ExternalSecret` turns\n`NotReady`. Then delete it with:"},{heading:`delete-a-secret`,content:"After the deletion, the secret remains in a `Recoverable State` for **90 days**.  \nDuring this period the secret can be recovered with the following command:"},{heading:`delete-a-secret`,content:`Both vaults have **purge protection** enabled: a deleted secret can't be purged
 before its 90 days are over, and its name can't be reused in the meantime unless
@@ -497,8 +497,8 @@ immediately, force a sync:`]}),`
 has to re-read them.)`}),`
 `,(0,n.jsx)(t.h2,{id:`key-vault-management`,children:`Key Vault management`}),`
 `,(0,n.jsxs)(t.p,{children:[`You need the Azure CLI, logged in with an account that has the
-`,(0,n.jsx)(t.strong,{children:`Key Vault Secrets Officer`}),` role on the vault. If you don't have it, contact the IT
-team at `,(0,n.jsx)(t.a,{href:`mailto:it@polinetwork.org`,children:`it@polinetwork.org`}),` to request access or have the
+`,(0,n.jsx)(t.strong,{children:`Key Vault Secrets Officer`}),` role on the vault. If you don't have it, contact the `,(0,n.jsx)(t.a,{href:`/docs/intro#contacts`,children:`IT team`}),`
+to request access or have the
 secret added for you.`]}),`
 `,(0,n.jsx)(t.h3,{id:`add-or-update-a-secret`,children:`Add or update a secret`}),`
 `,(0,n.jsx)(t.p,{children:`You can add (or update) a secret with the following command:`}),`
